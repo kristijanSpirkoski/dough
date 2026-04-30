@@ -1,6 +1,15 @@
 'use client';
 
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
 import ActionMenu from './ActionMenu';
+import { Plus } from 'lucide-react';
 
 interface Transaction {
   id: string;
@@ -21,6 +30,7 @@ interface TransactionsListProps {
   onDelete: (id: string) => void;
   onSplit: (id: string) => void;
   onAccept?: (id: string) => void;
+  onAdd?: () => void;
 }
 
 export default function TransactionsList({
@@ -31,6 +41,7 @@ export default function TransactionsList({
   onDelete,
   onSplit,
   onAccept,
+  onAdd,
 }: TransactionsListProps) {
   if (loading) {
     return <div className="text-center py-8">Loading...</div>;
@@ -44,53 +55,54 @@ export default function TransactionsList({
     );
   }
 
-
   return (
-    <div className="bg-white rounded-lg shadow overflow-hidden">
-      <table className="w-full">
-        <thead className="bg-gray-100 border-b">
-          <tr>
-            <th className="px-6 py-3 text-left text-sm font-semibold text-gray-700">
-              Date
-            </th>
-            <th className="px-6 py-3 text-left text-sm font-semibold text-gray-700">
-              Description
-            </th>
-            <th className="px-6 py-3 text-left text-sm font-semibold text-gray-700">
-              Amount
-            </th>
-            <th className="px-6 py-3 text-left text-sm font-semibold text-gray-700">
-              Category
-            </th>
-            <th className="px-2 py-3 text-center text-sm font-semibold text-gray-700">
-            </th>
-          </tr>
-        </thead>
-        <tbody className="divide-y">
+    <div className="rounded-lg border">
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead>Date</TableHead>
+            <TableHead>Description</TableHead>
+            <TableHead>Amount</TableHead>
+            <TableHead>Category</TableHead>
+            <TableHead className="w-12 text-right pr-4">
+              {onAdd && (
+                <button
+                  onClick={onAdd}
+                  className="text-gray-400 hover:text-gray-600 transition"
+                >
+                  <Plus className="h-5 w-5" />
+                </button>
+              )}
+            </TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
           {transactions.map((transaction) => (
-            <tr
-              key={transaction.id}
-              className="hover:bg-gray-50"
-            >
-              <td className="px-6 py-4 text-sm text-gray-900">
+            <TableRow key={transaction.id}>
+              <TableCell className="font-medium">
                 {new Date(transaction.date).toLocaleDateString()}
-              </td>
-              <td className="px-6 py-4 text-sm text-gray-900">
-                <div>{transaction.description}</div>
-                {transaction.merchant && (
-                  <div className="text-xs text-gray-500">{transaction.merchant}</div>
-                )}
-              </td>
-              <td className="px-6 py-4 text-sm font-medium text-gray-900">
-                £{parseFloat(transaction.amount.toString()).toFixed(2)}
-              </td>
-              <td className="px-6 py-4 text-sm text-gray-900">
+              </TableCell>
+              <TableCell>
+                {transaction.merchant || '—'}
+              </TableCell>
+              <TableCell className="font-medium">
+                {(() => {
+                  const amount = parseFloat(transaction.amount.toString());
+                  const isIncome = amount > 0;
+                  return (
+                    <span className={isIncome ? 'text-green-600' : ''}>
+                      {isIncome ? '+' : ''}{Math.abs(amount).toFixed(2)}
+                    </span>
+                  );
+                })()}
+              </TableCell>
+              <TableCell>
                 <div>{transaction.category.name}</div>
                 <div className="text-xs text-gray-500">
                   {transaction.subcategory.name}
                 </div>
-              </td>
-              <td className="px-2 py-4 text-center">
+              </TableCell>
+              <TableCell className="text-right">
                 <ActionMenu
                   transactionId={transaction.id}
                   status={transaction.status}
@@ -100,11 +112,11 @@ export default function TransactionsList({
                   onSplit={onSplit}
                   onAccept={onAccept}
                 />
-              </td>
-            </tr>
+              </TableCell>
+            </TableRow>
           ))}
-        </tbody>
-      </table>
+        </TableBody>
+      </Table>
     </div>
   );
 }

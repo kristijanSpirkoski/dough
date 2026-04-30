@@ -1,6 +1,19 @@
 'use client';
 
 import { useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { AlertCircle, Plus, Trash2 } from 'lucide-react';
+import CategorySubcategorySelect from './CategorySubcategorySelect';
 
 interface SplitFormProps {
   transaction: any;
@@ -22,6 +35,10 @@ export default function SplitForm({
   onSuccess,
   onCancel,
 }: SplitFormProps) {
+  if (!transaction) {
+    return null;
+  }
+
   const [parts, setParts] = useState<SplitPart[]>([
     {
       amount: (parseFloat(transaction.amount) / 2).toFixed(2),
@@ -40,9 +57,10 @@ export default function SplitForm({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const originalAmount = parseFloat(transaction.amount);
+  const originalAmount = Math.abs(parseFloat(transaction.amount));
   const totalAmount = parts.reduce((sum, part) => sum + parseFloat(part.amount || '0'), 0);
-  const difference = Math.abs(totalAmount - originalAmount);
+  const remaining = originalAmount - totalAmount;
+  const difference = Math.abs(remaining);
   const isValid = difference < 0.01 && parts.length >= 2;
 
   const handleAddPart = () => {
@@ -106,137 +124,95 @@ export default function SplitForm({
     }
   };
 
-  const selectedCategory = categories.find((c) => c.id === parts[0]?.categoryId);
-
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       {error && (
-        <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded">
-          {error}
-        </div>
+        <Alert variant="destructive">
+          <AlertCircle className="h-4 w-4" />
+          <AlertDescription>{error}</AlertDescription>
+        </Alert>
       )}
 
-      <div className="bg-blue-50 border border-blue-200 text-blue-700 px-4 py-3 rounded">
-        <p className="text-sm">
-          Original amount: £{originalAmount.toFixed(2)} | Total split: £{totalAmount.toFixed(2)}
-          {!isValid && (
-            <span className="text-red-600 ml-2">
-              (Difference: £{difference.toFixed(2)})
-            </span>
-          )}
-        </p>
-      </div>
+      <Alert>
+        <AlertDescription>
+          <div className="flex justify-between items-center">
+            <div>
+              Original amount: £{originalAmount.toFixed(2)} | Total split: £{totalAmount.toFixed(2)}
+            </div>
+            <div className={`font-semibold ${difference < 0.01 ? 'text-green-600' : 'text-orange-600'}`}>
+              {difference < 0.01 ? '✓ Complete' : `Need: £${remaining.toFixed(2)}`}
+            </div>
+          </div>
+        </AlertDescription>
+      </Alert>
 
       <div className="space-y-4">
-        {parts.map((part, idx) => (
-          <div key={idx} className="border rounded-lg p-4 space-y-3">
-            <div className="flex justify-between items-center">
-              <h3 className="font-medium">Part {idx + 1}</h3>
-              {parts.length > 2 && (
-                <button
-                  type="button"
-                  onClick={() => handleRemovePart(idx)}
-                  className="text-red-600 hover:text-red-800 text-sm"
-                >
-                  Remove
-                </button>
-              )}
-            </div>
+        {parts.map((part, idx) => {
+          const selectedCategory = categories.find((c) => c.id === part.categoryId);
+          return (
+            <div key={idx} className="border rounded-lg p-4 space-y-3">
+              <div className="flex justify-between items-center">
+                <h3 className="font-medium">Part {idx + 1}</h3>
+                {parts.length > 2 && (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => handleRemovePart(idx)}
+                  >
+                    <Trash2 className="h-4 w-4 text-red-600" />
+                  </Button>
+                )}
+              </div>
 
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Amount
-                </label>
-                <input
+              <div className="space-y-2">
+                <Label htmlFor={`amount-${idx}`}>Amount</Label>
+                <Input
+                  id={`amount-${idx}`}
                   type="number"
                   step="0.01"
                   value={part.amount}
                   onChange={(e) => handlePartChange(idx, 'amount', e.target.value)}
-                  className="w-full rounded border-gray-300 border px-3 py-2"
                 />
               </div>
 
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Description
-                </label>
-                <input
-                  type="text"
-                  value={part.description}
-                  onChange={(e) => handlePartChange(idx, 'description', e.target.value)}
-                  className="w-full rounded border-gray-300 border px-3 py-2"
-                />
-              </div>
-            </div>
+              <CategorySubcategorySelect
+                categories={categories}
+                categoryId={part.categoryId}
+                subcategoryId={part.subcategoryId}
+                onCategoryChange={(value) => handlePartChange(idx, 'categoryId', value)}
+                onSubcategoryChange={(value) => handlePartChange(idx, 'subcategoryId', value)}
+                showLabels={true}
+              />
 
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Category
-                </label>
-                <select
-                  value={part.categoryId}
-                  onChange={(e) => handlePartChange(idx, 'categoryId', e.target.value)}
-                  className="w-full rounded border-gray-300 border px-3 py-2"
-                >
-                  <option value="">Select category</option>
-                  {categories.map((cat) => (
-                    <option key={cat.id} value={cat.id}>
-                      {cat.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Subcategory
-                </label>
-                <select
-                  value={part.subcategoryId}
-                  onChange={(e) => handlePartChange(idx, 'subcategoryId', e.target.value)}
-                  disabled={!part.categoryId}
-                  className="w-full rounded border-gray-300 border px-3 py-2 disabled:bg-gray-100"
-                >
-                  <option value="">Select subcategory</option>
-                  {categories
-                    .find((c) => c.id === part.categoryId)
-                    ?.subcategories?.map((sub: any) => (
-                      <option key={sub.id} value={sub.id}>
-                        {sub.name}
-                      </option>
-                    ))}
-                </select>
-              </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
 
-      <button
+      <Button
         type="button"
+        variant="outline"
+        size="sm"
         onClick={handleAddPart}
-        className="text-blue-600 hover:text-blue-800 text-sm font-medium"
+        className="w-full"
       >
-        + Add part
-      </button>
+        <Plus className="h-4 w-4 mr-2" />
+        Add part
+      </Button>
 
       <div className="flex gap-2">
-        <button
+        <Button
           type="submit"
           disabled={!isValid || loading}
-          className="flex-1 bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 disabled:bg-gray-400"
+          className="flex-1"
+          variant={isValid ? 'default' : 'outline'}
         >
-          {loading ? 'Splitting...' : 'Split Transaction'}
-        </button>
-        <button
-          type="button"
-          onClick={onCancel}
-          className="flex-1 bg-gray-300 text-gray-700 px-4 py-2 rounded hover:bg-gray-400"
-        >
+          {loading ? 'Splitting...' : isValid ? 'Split Transaction' : `Need £${remaining.toFixed(2)} more`}
+        </Button>
+        <Button type="button" variant="outline" onClick={onCancel} className="flex-1">
           Cancel
-        </button>
+        </Button>
       </div>
     </form>
   );

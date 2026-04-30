@@ -4,6 +4,13 @@ import { useEffect, useState } from 'react';
 import TransactionsList from '@/components/transactions/TransactionsList';
 import TransactionForm from '@/components/transactions/TransactionForm';
 import SplitForm from '@/components/transactions/SplitForm';
+import { Button } from '@/components/ui/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
 
 export default function PendingPage() {
   const [transactions, setTransactions] = useState([]);
@@ -135,41 +142,37 @@ export default function PendingPage() {
           Review and accept transactions to move them to your main list
         </p>
 
-        {splittingId && (
-          <div className="fixed inset-0 bg-black/25 flex items-center justify-center p-4 z-50">
-            <div className="bg-white rounded-lg shadow max-w-2xl w-full max-h-[90vh] overflow-y-auto">
-              <div className="p-6">
-                <h2 className="text-2xl font-bold mb-4">Split Transaction</h2>
-                <SplitForm
-                  transaction={transactions.find((t: any) => t.id === splittingId)}
-                  categories={categories}
-                  onSuccess={handleSplitSuccess}
-                  onCancel={() => setSplittingId(null)}
-                />
-              </div>
-            </div>
-          </div>
-        )}
+        <Dialog open={!!splittingId} onOpenChange={(open) => !open && setSplittingId(null)}>
+          <DialogContent className="max-w-2xl">
+            <DialogHeader>
+              <DialogTitle>Split Transaction</DialogTitle>
+            </DialogHeader>
+            <SplitForm
+              transaction={transactions.find((t: any) => t.id === splittingId)}
+              categories={categories}
+              onSuccess={handleSplitSuccess}
+              onCancel={() => setSplittingId(null)}
+            />
+          </DialogContent>
+        </Dialog>
 
-        {editingId && (
-          <div className="fixed inset-0 bg-black/25 flex items-center justify-center p-4 z-50">
-            <div className="bg-white rounded-lg shadow max-w-2xl w-full max-h-[90vh] overflow-y-auto">
-              <div className="p-6">
-                <h2 className="text-2xl font-bold mb-4">Edit Transaction</h2>
-                <TransactionForm
-                  categories={categories}
-                  onSubmit={(data) =>
-                    handleUpdateTransaction(editingId, data).then(() =>
-                      setEditingId(null)
-                    )
-                  }
-                  onCancel={() => setEditingId(null)}
-                  editingTransaction={transactions.find((t: any) => t.id === editingId)}
-                />
-              </div>
-            </div>
-          </div>
-        )}
+        <Dialog open={!!editingId} onOpenChange={(open) => !open && setEditingId(null)}>
+          <DialogContent className="max-w-2xl">
+            <DialogHeader>
+              <DialogTitle>Edit Transaction</DialogTitle>
+            </DialogHeader>
+            <TransactionForm
+              categories={categories}
+              onSubmit={(data) =>
+                handleUpdateTransaction(editingId!, data).then(() =>
+                  setEditingId(null)
+                )
+              }
+              onCancel={() => setEditingId(null)}
+              editingTransaction={transactions.find((t: any) => t.id === editingId)}
+            />
+          </DialogContent>
+        </Dialog>
 
         <TransactionsList
           transactions={transactions}

@@ -1,5 +1,17 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import CategorySubcategorySelect from './CategorySubcategorySelect';
+
 interface TransactionFiltersProps {
   categories: any[];
   filters: {
@@ -44,109 +56,78 @@ export default function TransactionFilters({
 
   return (
     <div className="bg-white rounded-lg shadow p-6 mb-8">
-      <h2 className="text-lg font-semibold mb-4">Filters</h2>
-
       <div className="grid grid-cols-2 md:grid-cols-6 gap-4">
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">
-            Category
-          </label>
-          <select
-            name="categoryId"
-            value={filters.categoryId}
-            onChange={handleChange}
-            className="w-full rounded border-gray-300 border px-3 py-2"
-          >
-            <option value="">All</option>
-            {categories.map((cat) => (
-              <option key={cat.id} value={cat.id}>
-                {cat.name}
-              </option>
-            ))}
-          </select>
+        <div className="col-span-2">
+          <CategorySubcategorySelect
+            categories={categories}
+            categoryId={filters.categoryId}
+            subcategoryId={filters.subcategoryId}
+            onCategoryChange={(value) => {
+              const newFilters = { ...filters, categoryId: value, subcategoryId: '' };
+              onFiltersChange(newFilters);
+            }}
+            onSubcategoryChange={(value) => {
+              const newFilters = { ...filters, subcategoryId: value };
+              onFiltersChange(newFilters);
+            }}
+            showLabels={true}
+            emptyLabel="All"
+          />
         </div>
 
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">
-            Subcategory
-          </label>
-          <select
-            name="subcategoryId"
-            value={filters.subcategoryId}
-            onChange={handleChange}
-            disabled={!selectedCategory}
-            className="w-full rounded border-gray-300 border px-3 py-2 disabled:bg-gray-100"
-          >
-            <option value="">All</option>
-            {selectedCategory?.subcategories?.map((sub: any) => (
-              <option key={sub.id} value={sub.id}>
-                {sub.name}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">
-            From
-          </label>
-          <input
+        <div className="space-y-2">
+          <Label htmlFor="startDate">From</Label>
+          <Input
+            id="startDate"
             type="date"
             name="startDate"
             value={filters.startDate}
             onChange={handleChange}
-            className="w-full rounded border-gray-300 border px-3 py-2"
           />
         </div>
 
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">
-            To
-          </label>
-          <input
+        <div className="space-y-2">
+          <Label htmlFor="endDate">To</Label>
+          <Input
+            id="endDate"
             type="date"
             name="endDate"
             value={filters.endDate}
             onChange={handleChange}
-            className="w-full rounded border-gray-300 border px-3 py-2"
           />
         </div>
 
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">
-            Merchant
-          </label>
-          <input
+        <div className="space-y-2">
+          <Label htmlFor="merchant">Merchant</Label>
+          <Input
+            id="merchant"
             type="text"
             name="merchant"
             placeholder="Search..."
             value={filters.merchant}
             onChange={handleChange}
-            className="w-full rounded border-gray-300 border px-3 py-2"
           />
         </div>
 
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">
-            Bank
-          </label>
-          <select
-            name="bankSource"
-            value={filters.bankSource}
-            onChange={handleChange}
-            className="w-full rounded border-gray-300 border px-3 py-2"
-          >
-            <option value="">All</option>
-            <option value="barclays">Barclays</option>
-            <option value="amex">Amex</option>
-            <option value="revolut">Revolut</option>
-          </select>
+        <div className="space-y-2">
+          <Label htmlFor="bank">Bank</Label>
+          <Select value={filters.bankSource} onValueChange={(value) => handleChange({ target: { name: 'bankSource', value } } as any)}>
+            <SelectTrigger id="bank">
+              <SelectValue placeholder="All" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="">All</SelectItem>
+              <SelectItem value="barclays">Barclays</SelectItem>
+              <SelectItem value="amex">Amex</SelectItem>
+              <SelectItem value="revolut">Revolut</SelectItem>
+            </SelectContent>
+          </Select>
         </div>
       </div>
 
       <button
         onClick={handleReset}
-        className="mt-4 text-sm text-gray-600 hover:text-gray-900 underline"
+        className="mt-4 text-xs text-gray-400 hover:text-gray-600 transition"
       >
         Clear filters
       </button>

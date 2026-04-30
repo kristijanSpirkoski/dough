@@ -5,6 +5,13 @@ import TransactionForm from '@/components/transactions/TransactionForm';
 import TransactionsList from '@/components/transactions/TransactionsList';
 import TransactionFilters from '@/components/transactions/TransactionFilters';
 import SplitForm from '@/components/transactions/SplitForm';
+import { Button } from '@/components/ui/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
 
 export default function TransactionsPage() {
   const [transactions, setTransactions] = useState([]);
@@ -150,46 +157,41 @@ export default function TransactionsPage() {
   return (
     <div className="min-h-screen bg-gray-50 p-8">
       <div className="max-w-6xl mx-auto">
-        <h1 className="text-3xl font-bold mb-8">Transactions</h1>
+        <Dialog open={!!splittingId} onOpenChange={(open) => !open && setSplittingId(null)}>
+          <DialogContent className="max-w-2xl">
+            <DialogHeader>
+              <DialogTitle>Split Transaction</DialogTitle>
+            </DialogHeader>
+            <SplitForm
+              transaction={transactions.find((t: any) => t.id === splittingId)}
+              categories={categories}
+              onSuccess={handleSplitSuccess}
+              onCancel={() => setSplittingId(null)}
+            />
+          </DialogContent>
+        </Dialog>
 
-        {splittingId && (
-          <div className="fixed inset-0 bg-black/25 flex items-center justify-center p-4 z-50">
-            <div className="bg-white rounded-lg shadow max-w-2xl w-full max-h-[90vh] overflow-y-auto">
-              <div className="p-6">
-                <h2 className="text-2xl font-bold mb-4">Split Transaction</h2>
-                <SplitForm
-                  transaction={transactions.find((t: any) => t.id === splittingId)}
-                  categories={categories}
-                  onSuccess={handleSplitSuccess}
-                  onCancel={() => setSplittingId(null)}
-                />
-              </div>
-            </div>
-          </div>
-        )}
+        <Dialog open={!!editingId} onOpenChange={(open) => !open && setEditingId(null)}>
+          <DialogContent className="max-w-2xl">
+            <DialogHeader>
+              <DialogTitle>Edit Transaction</DialogTitle>
+            </DialogHeader>
+            <TransactionForm
+              categories={categories}
+              onSubmit={(data) =>
+                handleUpdateTransaction(editingId!, data).then(() =>
+                  setEditingId(null)
+                )
+              }
+              onCancel={() => setEditingId(null)}
+              editingTransaction={transactions.find((t: any) => t.id === editingId)}
+            />
+          </DialogContent>
+        </Dialog>
 
-        {editingId && (
-          <div className="fixed inset-0 bg-black/25 flex items-center justify-center p-4 z-50">
-            <div className="bg-white rounded-lg shadow max-w-2xl w-full max-h-[90vh] overflow-y-auto">
-              <div className="p-6">
-                <h2 className="text-2xl font-bold mb-4">Edit Transaction</h2>
-                <TransactionForm
-                  categories={categories}
-                  onSubmit={(data) =>
-                    handleUpdateTransaction(editingId, data).then(() =>
-                      setEditingId(null)
-                    )
-                  }
-                  onCancel={() => setEditingId(null)}
-                  editingTransaction={transactions.find((t: any) => t.id === editingId)}
-                />
-              </div>
-            </div>
-          </div>
-        )}
-
-        {showForm ? (
-          <div className="bg-white rounded-lg shadow p-6 mb-8">
+        {showForm && (
+          <div className="rounded-lg border p-6 mb-8">
+            <h2 className="text-lg font-semibold mb-4">Add Transaction</h2>
             <TransactionForm
               categories={categories}
               onSubmit={handleAddTransaction}
@@ -197,13 +199,6 @@ export default function TransactionsPage() {
               editingTransaction={null}
             />
           </div>
-        ) : (
-          <button
-            onClick={() => setShowForm(true)}
-            className="bg-blue-600 text-white px-4 py-2 rounded-lg mb-8 hover:bg-blue-700"
-          >
-            + Add Transaction
-          </button>
         )}
 
         <TransactionFilters
@@ -219,6 +214,7 @@ export default function TransactionsPage() {
           onEdit={(id) => setEditingId(id)}
           onDelete={handleDeleteTransaction}
           onSplit={handleOpenSplitModal}
+          onAdd={() => setShowForm(true)}
         />
       </div>
     </div>
