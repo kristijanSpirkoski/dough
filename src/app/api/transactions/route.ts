@@ -1,6 +1,6 @@
 import { db } from '@/db';
 import { transactions, categories, subcategories } from '@/db/schema';
-import { eq, desc, and, gte, lte } from 'drizzle-orm';
+import { eq, desc, and, gte, lte, ilike } from 'drizzle-orm';
 
 export async function GET(request: Request) {
   try {
@@ -10,6 +10,8 @@ export async function GET(request: Request) {
     const status = searchParams.get('status');
     const startDate = searchParams.get('startDate');
     const endDate = searchParams.get('endDate');
+    const merchant = searchParams.get('merchant');
+    const bankSource = searchParams.get('bankSource');
 
     let query = db.query.transactions.findMany({
       with: {
@@ -28,6 +30,8 @@ export async function GET(request: Request) {
       where.push(gte(transactions.date, startDate));
     if (endDate)
       where.push(lte(transactions.date, endDate));
+    if (bankSource) where.push(eq(transactions.bankSource, bankSource as any));
+    if (merchant) where.push(ilike(transactions.merchant, `%${merchant}%`));
 
     if (where.length > 0) {
       const results = await db

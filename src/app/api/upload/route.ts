@@ -24,29 +24,23 @@ export async function POST(request: Request) {
       return Response.json({ error: 'No valid transactions found in CSV' }, { status: 400 });
     }
 
-    // Get or create "Uncategorized" category for pending transactions
-    let defaultCategory = await db.query.categories.findFirst({
-      where: eq(categories.name, 'Uncategorized'),
-    });
-
+    // Get first category and its first subcategory for pending transactions
+    const defaultCategory = await db.query.categories.findFirst();
     if (!defaultCategory) {
-      const [newCat] = await db
-        .insert(categories)
-        .values({ name: 'Uncategorized' })
-        .returning();
-      defaultCategory = newCat;
+      return Response.json(
+        { error: 'No categories found. Please seed categories first.' },
+        { status: 400 }
+      );
     }
 
-    let defaultSubcategory = await db.query.subcategories.findFirst({
+    const defaultSubcategory = await db.query.subcategories.findFirst({
       where: eq(subcategories.categoryId, defaultCategory.id),
     });
-
     if (!defaultSubcategory) {
-      const [newSubcat] = await db
-        .insert(subcategories)
-        .values({ categoryId: defaultCategory.id, name: 'Pending Review' })
-        .returning();
-      defaultSubcategory = newSubcat;
+      return Response.json(
+        { error: 'No subcategories found for default category.' },
+        { status: 400 }
+      );
     }
 
     let importedCount = 0;

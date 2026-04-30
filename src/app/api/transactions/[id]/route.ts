@@ -1,5 +1,5 @@
 import { db } from '@/db';
-import { transactions } from '@/db/schema';
+import { transactions, categories, subcategories } from '@/db/schema';
 import { eq } from 'drizzle-orm';
 
 export async function PATCH(
@@ -40,7 +40,15 @@ export async function PATCH(
       return Response.json({ error: 'Transaction not found' }, { status: 404 });
     }
 
-    return Response.json(updated[0]);
+    const tx = updated[0];
+    const category = await db.query.categories.findFirst({
+      where: eq(categories.id, tx.categoryId),
+    });
+    const subcategory = await db.query.subcategories.findFirst({
+      where: eq(subcategories.id, tx.subcategoryId),
+    });
+
+    return Response.json({ ...tx, category, subcategory });
   } catch (error) {
     console.error('Failed to update transaction:', error);
     return Response.json(

@@ -5,9 +5,10 @@ interface TransactionFiltersProps {
   filters: {
     categoryId: string;
     subcategoryId: string;
-    status: string;
     startDate: string;
     endDate: string;
+    merchant: string;
+    bankSource: string;
   };
   onFiltersChange: (filters: any) => void;
 }
@@ -34,9 +35,10 @@ export default function TransactionFilters({
     onFiltersChange({
       categoryId: '',
       subcategoryId: '',
-      status: '',
       startDate: '',
       endDate: '',
+      merchant: '',
+      bankSource: '',
     });
   };
 
@@ -44,7 +46,7 @@ export default function TransactionFilters({
     <div className="bg-white rounded-lg shadow p-6 mb-8">
       <h2 className="text-lg font-semibold mb-4">Filters</h2>
 
-      <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
+      <div className="grid grid-cols-2 md:grid-cols-6 gap-4">
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-2">
             Category
@@ -86,22 +88,6 @@ export default function TransactionFilters({
 
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-2">
-            Status
-          </label>
-          <select
-            name="status"
-            value={filters.status}
-            onChange={handleChange}
-            className="w-full rounded border-gray-300 border px-3 py-2"
-          >
-            <option value="">All</option>
-            <option value="pending">Pending</option>
-            <option value="categorized">Categorized</option>
-          </select>
-        </div>
-
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">
             From
           </label>
           <input
@@ -124,6 +110,37 @@ export default function TransactionFilters({
             onChange={handleChange}
             className="w-full rounded border-gray-300 border px-3 py-2"
           />
+        </div>
+
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-2">
+            Merchant
+          </label>
+          <input
+            type="text"
+            name="merchant"
+            placeholder="Search..."
+            value={filters.merchant}
+            onChange={handleChange}
+            className="w-full rounded border-gray-300 border px-3 py-2"
+          />
+        </div>
+
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-2">
+            Bank
+          </label>
+          <select
+            name="bankSource"
+            value={filters.bankSource}
+            onChange={handleChange}
+            className="w-full rounded border-gray-300 border px-3 py-2"
+          >
+            <option value="">All</option>
+            <option value="barclays">Barclays</option>
+            <option value="amex">Amex</option>
+            <option value="revolut">Revolut</option>
+          </select>
         </div>
       </div>
 

@@ -1,5 +1,7 @@
 'use client';
 
+import ActionMenu from './ActionMenu';
+
 interface Transaction {
   id: string;
   date: string;
@@ -14,15 +16,21 @@ interface Transaction {
 interface TransactionsListProps {
   transactions: Transaction[];
   loading: boolean;
+  actionLoadingId?: string | null;
   onEdit: (id: string) => void;
   onDelete: (id: string) => void;
+  onSplit: (id: string) => void;
+  onAccept?: (id: string) => void;
 }
 
 export default function TransactionsList({
   transactions,
   loading,
+  actionLoadingId,
   onEdit,
   onDelete,
+  onSplit,
+  onAccept,
 }: TransactionsListProps) {
   if (loading) {
     return <div className="text-center py-8">Loading...</div>;
@@ -35,6 +43,7 @@ export default function TransactionsList({
       </div>
     );
   }
+
 
   return (
     <div className="bg-white rounded-lg shadow overflow-hidden">
@@ -53,17 +62,16 @@ export default function TransactionsList({
             <th className="px-6 py-3 text-left text-sm font-semibold text-gray-700">
               Category
             </th>
-            <th className="px-6 py-3 text-left text-sm font-semibold text-gray-700">
-              Status
-            </th>
-            <th className="px-6 py-3 text-left text-sm font-semibold text-gray-700">
-              Actions
+            <th className="px-2 py-3 text-center text-sm font-semibold text-gray-700">
             </th>
           </tr>
         </thead>
         <tbody className="divide-y">
           {transactions.map((transaction) => (
-            <tr key={transaction.id} className="hover:bg-gray-50">
+            <tr
+              key={transaction.id}
+              className="hover:bg-gray-50"
+            >
               <td className="px-6 py-4 text-sm text-gray-900">
                 {new Date(transaction.date).toLocaleDateString()}
               </td>
@@ -82,30 +90,16 @@ export default function TransactionsList({
                   {transaction.subcategory.name}
                 </div>
               </td>
-              <td className="px-6 py-4 text-sm">
-                <span
-                  className={`px-2 py-1 rounded text-xs font-medium ${
-                    transaction.status === 'categorized'
-                      ? 'bg-green-100 text-green-800'
-                      : 'bg-yellow-100 text-yellow-800'
-                  }`}
-                >
-                  {transaction.status}
-                </span>
-              </td>
-              <td className="px-6 py-4 text-sm">
-                <button
-                  onClick={() => onEdit(transaction.id)}
-                  className="text-blue-600 hover:text-blue-800 mr-4"
-                >
-                  Edit
-                </button>
-                <button
-                  onClick={() => onDelete(transaction.id)}
-                  className="text-red-600 hover:text-red-800"
-                >
-                  Delete
-                </button>
+              <td className="px-2 py-4 text-center">
+                <ActionMenu
+                  transactionId={transaction.id}
+                  status={transaction.status}
+                  isLoading={actionLoadingId === transaction.id}
+                  onEdit={onEdit}
+                  onDelete={onDelete}
+                  onSplit={onSplit}
+                  onAccept={onAccept}
+                />
               </td>
             </tr>
           ))}

@@ -27,7 +27,42 @@ export default function RootLayout({
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">
+        <nav className="bg-gray-800 text-white px-6 py-4 shadow">
+          <div className="max-w-6xl mx-auto flex gap-8">
+            <a href="/" className="font-bold text-lg">
+              Dough
+            </a>
+            <div className="flex gap-6">
+              <a
+                href="/dashboard"
+                className="hover:text-gray-300 transition"
+              >
+                Dashboard
+              </a>
+              <a
+                href="/pending"
+                className="hover:text-gray-300 transition"
+              >
+                Pending
+              </a>
+              <a
+                href="/transactions"
+                className="hover:text-gray-300 transition"
+              >
+                Transactions
+              </a>
+              <a
+                href="/upload"
+                className="hover:text-gray-300 transition"
+              >
+                Import
+              </a>
+            </div>
+          </div>
+        </nav>
+        <div className="flex-1">{children}</div>
+      </body>
     </html>
   );
 }
