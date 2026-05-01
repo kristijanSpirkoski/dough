@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
-import { LayoutDashboard, Clock, ListTodo, Upload } from "lucide-react";
+import { LayoutDashboard, Clock, CreditCard, Upload, Settings } from "lucide-react";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -55,7 +55,7 @@ export default function RootLayout({
               href="/transactions"
               className="flex items-center gap-3 px-4 py-2 rounded-lg hover:bg-gray-800 transition text-gray-300 hover:text-white"
             >
-              <ListTodo className="h-5 w-5" />
+              <CreditCard className="h-5 w-5" />
               <span>Transactions</span>
             </a>
             <a
@@ -64,6 +64,13 @@ export default function RootLayout({
             >
               <Upload className="h-5 w-5" />
               <span>Import</span>
+            </a>
+            <a
+              href="/categories"
+              className="flex items-center gap-3 px-4 py-2 rounded-lg hover:bg-gray-800 transition text-gray-300 hover:text-white"
+            >
+              <Settings className="h-5 w-5" />
+              <span>Categories</span>
             </a>
           </nav>
 
